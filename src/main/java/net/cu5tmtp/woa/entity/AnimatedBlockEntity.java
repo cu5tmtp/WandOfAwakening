@@ -1,4 +1,4 @@
-package net.cu5tmtp.puppetry;
+package net.cu5tmtp.woa.entity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;

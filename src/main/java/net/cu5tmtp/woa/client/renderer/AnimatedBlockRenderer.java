@@ -1,8 +1,11 @@
-package net.cu5tmtp.puppetry;
+package net.cu5tmtp.woa.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import net.cu5tmtp.woa.WandOfAwakening;
+import net.cu5tmtp.woa.client.model.AnimatedBlockModel;
+import net.cu5tmtp.woa.entity.AnimatedBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,12 +22,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.model.data.ModelData;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import net.minecraft.client.model.geom.ModelPart;
 
 public class AnimatedBlockRenderer extends EntityRenderer<AnimatedBlockEntity> {
 
     public static final ModelLayerLocation ANIMATED_BLOCK_LAYER = new ModelLayerLocation(
-            Puppetry.id("animated_block"), "main");
+            WandOfAwakening.id("animated_block"), "main");
 
     private final AnimatedBlockModel<AnimatedBlockEntity> model;
 
@@ -60,12 +62,18 @@ public class AnimatedBlockRenderer extends EntityRenderer<AnimatedBlockEntity> {
         this.model.setupAnim(entity, walkAnimPos, walkAnimSpeed, entity.tickCount + partialTicks, 0, 0);
 
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
-        ModelPart[] legs = this.model.getLegs();
 
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < AnimatedBlockModel.LEG_COUNT; i++) {
             poseStack.pushPose();
-            legs[i].translateAndRotate(poseStack);
-            renderSolidLeg(poseStack, vertexConsumer, u, v, packedLight);
+
+            this.model.getFemur(i).translateAndRotate(poseStack);
+            renderLegSegment(poseStack, vertexConsumer, u, v, packedLight,
+                    AnimatedBlockModel.getFemurLength(i), FEMUR_HIP_RADIUS, JOINT_RADIUS);
+
+            this.model.getTibia(i).translateAndRotate(poseStack);
+            renderLegSegment(poseStack, vertexConsumer, u, v, packedLight,
+                    AnimatedBlockModel.getTibiaLength(i), JOINT_RADIUS, FOOT_RADIUS);
+
             poseStack.popPose();
         }
 
@@ -74,19 +82,23 @@ public class AnimatedBlockRenderer extends EntityRenderer<AnimatedBlockEntity> {
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
-    private void renderSolidLeg(PoseStack poseStack, VertexConsumer consumer, float u, float v, int light) {
-        float w = 0.5f / 16.0f;
-        float h = 6.0f / 16.0f;
+    private static final float FEMUR_HIP_RADIUS = 0.7f;
+    private static final float JOINT_RADIUS = 0.55f;
+    private static final float FOOT_RADIUS = 0.2f;
 
-        float yT = 0.0f;
-        float yB = -h;
+    private void renderLegSegment(PoseStack poseStack, VertexConsumer consumer, float u, float v, int light,
+                                  float lengthPx, float startRadiusPx, float endRadiusPx) {
+        float a = startRadiusPx / 16.0f;
+        float b = endRadiusPx / 16.0f;
+        float z0 = -a;
+        float z1 = lengthPx / 16.0f;
 
-        renderFace(poseStack, consumer, u, v, light, -w, yB, w,  w, yB, w,  w, yT, w,  -w, yT, w,  0, 0, 1);
-        renderFace(poseStack, consumer, u, v, light, w, yB, -w,  -w, yB, -w,  -w, yT, -w,  w, yT, -w,  0, 0, -1);
-        renderFace(poseStack, consumer, u, v, light, -w, yB, -w,  -w, yB, w,  -w, yT, w,  -w, yT, -w,  -1, 0, 0);
-        renderFace(poseStack, consumer, u, v, light, w, yB, w,  w, yB, -w,  w, yT, -w,  w, yT, w,  1, 0, 0);
-        renderFace(poseStack, consumer, u, v, light, -w, yT, w,  w, yT, w,  w, yT, -w,  -w, yT, -w,  0, 1, 0);
-        renderFace(poseStack, consumer, u, v, light, -w, yB, -w,  w, yB, -w,  w, yB, w,  -w, yB, w,  0, -1, 0);
+        renderFace(poseStack, consumer, u, v, light, b, -b, z1,  a, -a, z0,  a, a, z0,  b, b, z1,  1, 0, 0);
+        renderFace(poseStack, consumer, u, v, light, -a, -a, z0,  -b, -b, z1,  -b, b, z1,  -a, a, z0,  -1, 0, 0);
+        renderFace(poseStack, consumer, u, v, light, -b, b, z1,  b, b, z1,  a, a, z0,  -a, a, z0,  0, 1, 0);
+        renderFace(poseStack, consumer, u, v, light, -a, -a, z0,  a, -a, z0,  b, -b, z1,  -b, -b, z1,  0, -1, 0);
+        renderFace(poseStack, consumer, u, v, light, -b, -b, z1,  b, -b, z1,  b, b, z1,  -b, b, z1,  0, 0, 1);
+        renderFace(poseStack, consumer, u, v, light, a, -a, z0,  -a, -a, z0,  -a, a, z0,  a, a, z0,  0, 0, -1);
     }
 
     private void renderFace(PoseStack poseStack, VertexConsumer consumer, float u, float v, int light,

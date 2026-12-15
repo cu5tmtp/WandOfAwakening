@@ -1,0 +1,1 @@
+net.cu5tmtp.woa.compat.kubejs.WoaKubeJSPlugin

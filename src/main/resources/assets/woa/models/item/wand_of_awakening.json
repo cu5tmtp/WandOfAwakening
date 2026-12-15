@@ -1,0 +1,26 @@
+{
+	"loader": "forge:separate_transforms",
+	"base": {
+		"parent": "woa:item/wand_of_awakening_in_hand"
+	},
+	"perspectives": {
+		"gui": {
+			"parent": "minecraft:item/generated",
+			"textures": {
+				"layer0": "woa:item/wand_of_awakening"
+			}
+		},
+		"fixed": {
+			"parent": "minecraft:item/generated",
+			"textures": {
+				"layer0": "woa:item/wand_of_awakening"
+			}
+		},
+		"ground": {
+			"parent": "minecraft:item/generated",
+			"textures": {
+				"layer0": "woa:item/wand_of_awakening"
+			}
+		}
+	}
+}

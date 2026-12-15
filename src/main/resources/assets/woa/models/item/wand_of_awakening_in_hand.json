@@ -1,9 +1,9 @@
 {
 	"format_version": "1.9.0",
 	"textures": {
-		"0": "puppetry:item/leavestexture",
-		"1": "puppetry:item/sticktexture",
-		"2": "puppetry:item/glowtexture"
+		"0": "woa:item/leavestexture",
+		"1": "woa:item/sticktexture",
+		"2": "woa:item/glowtexture"
 	},
 	"elements": [
 		{
