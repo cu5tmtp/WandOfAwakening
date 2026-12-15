@@ -1,4 +1,4 @@
-# World of Awakening
+# Wand of Awakening
 
 Did you ever want to turn blocks into living mobs? Well, whatever your answer to that question was, now you can!
 
