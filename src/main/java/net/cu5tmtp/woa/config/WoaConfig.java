@@ -15,7 +15,9 @@ public final class WoaConfig {
             "minecraft:bedrock",
             "minecraft:barrier",
             "minecraft:reinforced_deepslate",
-            "#minecraft:portals",
+            "minecraft:nether_portal",
+            "minecraft:end_portal",
+            "minecraft:end_gateway",
             "minecraft:end_portal_frame"
     );
 
